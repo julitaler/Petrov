@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Новые технические задания')}"></head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div class="container mt-4">
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <h2 class="mb-4">Новые технические задания</h2>
+
+        <div th:if="${#lists.isEmpty(tzList)}" class="alert alert-info">
+            Нет новых технических заданий для обработки.
+        </div>
+
+        <table th:if="${!#lists.isEmpty(tzList)}" class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Название</th>
+                    <th>Заказчик</th>
+                    <th>Тип здания</th>
+                    <th>Этажей</th>
+                    <th>Площадь, м&sup2;</th>
+                    <th>Дата создания</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tz : ${tzList}">
+                    <td th:text="${tz.id}"></td>
+                    <td th:text="${tz.title}"></td>
+                    <td th:text="${tz.customer.fullName}"></td>
+                    <td th:text="${tz.buildingType.displayName}"></td>
+                    <td th:text="${tz.numberOfFloors}"></td>
+                    <td th:text="${#numbers.formatDecimal(tz.totalArea, 1, 1)}"></td>
+                    <td th:text="${#temporals.format(tz.createdDate, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td>
+                        <a th:href="@{/constructor/tz/{id}(id=${tz.id})}" class="btn btn-sm btn-outline-primary">Рассмотреть</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

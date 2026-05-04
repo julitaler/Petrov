@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Создание проекта')}"></head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div class="container mt-4">
+        <h2 class="mb-4">Создание проекта</h2>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <div th:if="${#lists.isEmpty(availableTzs)}" class="alert alert-warning">
+            Нет зарегистрированных ТЗ, для которых можно создать проект.
+            <a th:href="@{/admin/tz}">Перейти к списку ТЗ</a>.
+        </div>
+
+        <div class="card" th:if="${!#lists.isEmpty(availableTzs)}">
+            <div class="card-body">
+                <form th:action="@{/admin/projects/new}" th:object="${project}" method="post">
+
+                    <div class="mb-3">
+                        <label for="tzId" class="form-label">Техническое задание *</label>
+                        <select class="form-select" id="tzId" th:field="*{tzId}"
+                                th:classappend="${#fields.hasErrors('tzId')} ? 'is-invalid'">
+                            <option value="">— выберите ТЗ —</option>
+                            <option th:each="tz : ${availableTzs}"
+                                    th:value="${tz.id}"
+                                    th:text="${tz.title} + ' (заказчик: ' + ${tz.customer.fullName} + ')'"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('tzId')}" th:errors="*{tzId}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="leadConstructorId" class="form-label">Ведущий конструктор *</label>
+                        <select class="form-select" id="leadConstructorId" th:field="*{leadConstructorId}"
+                                th:classappend="${#fields.hasErrors('leadConstructorId')} ? 'is-invalid'">
+                            <option value="">— выберите конструктора —</option>
+                            <option th:each="c : ${constructors}"
+                                    th:value="${c.id}"
+                                    th:text="${c.fullName} + ' (' + ${c.username} + ')'"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('leadConstructorId')}" th:errors="*{leadConstructorId}"></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="designCost" class="form-label">Стоимость проектирования, руб. *</label>
+                            <input type="number" class="form-control" id="designCost" th:field="*{designCost}"
+                                   th:classappend="${#fields.hasErrors('designCost')} ? 'is-invalid'"
+                                   step="0.01" min="0" onchange="calcTotal()">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('designCost')}" th:errors="*{designCost}"></div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="constructionCost" class="form-label">Стоимость строительства, руб. *</label>
+                            <input type="number" class="form-control" id="constructionCost" th:field="*{constructionCost}"
+                                   th:classappend="${#fields.hasErrors('constructionCost')} ? 'is-invalid'"
+                                   step="0.01" min="0" onchange="calcTotal()">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('constructionCost')}" th:errors="*{constructionCost}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Общая стоимость:</strong></label>
+                        <span id="totalCost" class="fs-5 text-primary fw-bold">0.00</span> руб.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Создать проект</button>
+                        <a th:href="@{/admin/projects}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function calcTotal() {
+            var d = parseFloat(document.getElementById('designCost').value) || 0;
+            var c = parseFloat(document.getElementById('constructionCost').value) || 0;
+            document.getElementById('totalCost').textContent = (d + c).toFixed(2);
+        }
+        calcTotal();
+    </script>
+</body>
+</html>

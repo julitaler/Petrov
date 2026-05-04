@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Мои счета')}"></head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div class="container mt-4">
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <h2 class="mb-4">Мои счета</h2>
+
+        <div th:if="${#lists.isEmpty(invoices)}" class="alert alert-info">
+            У вас пока нет выставленных счетов.
+        </div>
+
+        <table th:if="${!#lists.isEmpty(invoices)}" class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Проект</th>
+                    <th>Сумма, руб.</th>
+                    <th>Описание</th>
+                    <th>Статус</th>
+                    <th>Дата выставления</th>
+                    <th>Дата оплаты</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="invoice : ${invoices}">
+                    <td th:text="${invoice.id}"></td>
+                    <td th:text="${invoice.project.technicalAssignment.title}"></td>
+                    <td th:text="${#numbers.formatDecimal(invoice.amount, 1, 2)}"></td>
+                    <td th:text="${invoice.description}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${invoice.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                              (${invoice.status.name() == 'PAID'} ? 'bg-success' : 'bg-danger')"
+                              th:text="${invoice.status.displayName}"></span>
+                    </td>
+                    <td th:text="${#temporals.format(invoice.issuedDate, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td th:text="${invoice.paidDate != null} ? ${#temporals.format(invoice.paidDate, 'dd.MM.yyyy HH:mm')} : '-'"></td>
+                    <td>
+                        <form th:if="${invoice.status.name() == 'PENDING'}"
+                              th:action="@{/customer/invoices/{id}/pay(id=${invoice.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Подтвердить оплату?')">Оплатить</button>
+                        </form>
+                        <span th:if="${invoice.status.name() != 'PENDING'}" class="text-muted">-</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

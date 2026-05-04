@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew compileJava)",
+      "Bash(java *)",
+      "Bash(timeout 30 ./gradlew bootRun)",
+      "Bash(./gradlew compileJava -q)",
+      "Read(//tmp/**)",
+      "Bash(python -c ' *)",
+      "Bash(python3 -c ' *)",
+      "Bash(py --version)",
+      "Bash(./gradlew bootRun)",
+      "Bash(curl -s -o /tmp/login_ru.html http://localhost:8080/login)",
+      "Bash(curl -s -c /tmp/cookies.txt http://localhost:8080/login?lang=en)",
+      "Bash(curl -s -b /tmp/cookies.txt http://localhost:8080/login)",
+      "Bash(curl -s -v -c /tmp/c.txt \"http://localhost:8080/login?lang=en\")",
+      "Bash(curl -s -v -c /tmp/c.txt -L \"http://localhost:8080/?lang=en\")",
+      "Bash(curl -s -b /tmp/c.txt \"http://localhost:8080/admin/users?lang=ru\")"
+    ]
+  }
+}

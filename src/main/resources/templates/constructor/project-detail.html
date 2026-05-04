@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Проект')}"></head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div class="container mt-4">
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Проект #<span th:text="${project.id}"></span></h2>
+            <a th:href="@{/constructor/projects}" class="btn btn-secondary">Назад к проектам</a>
+        </div>
+
+        <!-- Project Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Информация о проекте</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>ТЗ:</strong> <span th:text="${project.technicalAssignment.title}"></span></p>
+                        <p><strong>Заказчик:</strong> <span th:text="${project.technicalAssignment.customer.fullName}"></span></p>
+                        <p><strong>Тип здания:</strong> <span th:text="${project.technicalAssignment.buildingType.displayName}"></span></p>
+                        <p><strong>Этажей:</strong> <span th:text="${project.technicalAssignment.numberOfFloors}"></span> |
+                           <strong>Площадь:</strong> <span th:text="${#numbers.formatDecimal(project.technicalAssignment.totalArea, 1, 1)}"></span> м&sup2;</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Стоимость проектирования:</strong> <span th:text="${#numbers.formatDecimal(project.designCost, 1, 2)}"></span> руб.</p>
+                        <p><strong>Стоимость строительства:</strong> <span th:text="${#numbers.formatDecimal(project.constructionCost, 1, 2)}"></span> руб.</p>
+                        <p><strong>Общая стоимость:</strong> <span class="fw-bold text-primary" th:text="${#numbers.formatDecimal(project.totalCost, 1, 2)}"></span> руб.</p>
+                        <p><strong>Статус:</strong>
+                            <span class="badge"
+                                  th:classappend="${project.status.name() == 'CREATED'} ? 'bg-secondary' :
+                                                  (${project.status.name() == 'DESIGNING'} ? 'bg-warning text-dark' : 'bg-success')"
+                                  th:text="${project.status.displayName}"></span>
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <form th:if="${project.status.name() == 'CREATED'}"
+                          th:action="@{/constructor/projects/{id}/design(id=${project.id})}" method="post">
+                        <button type="submit" class="btn btn-warning">Начать проектирование</button>
+                    </form>
+                    <form th:if="${project.status.name() == 'DESIGNING'}"
+                          th:action="@{/constructor/projects/{id}/complete(id=${project.id})}" method="post">
+                        <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Завершить проект?')">Завершить проект</button>
+                    </form>
+                    <a th:if="${project.status.name() != 'COMPLETED'}"
+                       th:href="@{/constructor/invoices/new(projectId=${project.id})}"
+                       class="btn btn-outline-primary">Выставить счёт</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Бригада конструкторов</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(teamMembers)}" class="alert alert-warning mb-3">
+                    Бригада ещё не сформирована. Добавьте участников.
+                </div>
+
+                <table th:if="${!#lists.isEmpty(teamMembers)}" class="table table-sm mb-3">
+                    <thead>
+                        <tr>
+                            <th>Конструктор</th>
+                            <th>Роль в команде</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="member : ${teamMembers}">
+                            <td th:text="${member.constructor.fullName}"></td>
+                            <td th:text="${member.teamRole.displayName}"></td>
+                            <td>
+                                <form th:action="@{/constructor/projects/{id}/team/{tid}/remove(id=${project.id}, tid=${member.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Удалить участника?')">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h6>Добавить участника</h6>
+                <form th:action="@{/constructor/projects/{id}/team/add(id=${project.id})}"
+                      th:object="${newMember}" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Конструктор</label>
+                        <select class="form-select" th:field="*{constructorId}">
+                            <option value="">-- Выберите --</option>
+                            <option th:each="c : ${constructors}" th:value="${c.id}" th:text="${c.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Роль в команде</label>
+                        <select class="form-select" th:field="*{teamRole}">
+                            <option value="">-- Выберите --</option>
+                            <option th:each="tr : ${teamRoles}" th:value="${tr}" th:text="${tr.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-success w-100">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Invoices -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Счета</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(invoices)}" class="alert alert-info mb-0">
+                    Счета ещё не выставлены.
+                </div>
+
+                <table th:if="${!#lists.isEmpty(invoices)}" class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Сумма</th>
+                            <th>Описание</th>
+                            <th>Статус</th>
+                            <th>Дата выставления</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="inv : ${invoices}">
+                            <td th:text="${inv.id}"></td>
+                            <td th:text="${#numbers.formatDecimal(inv.amount, 1, 2)} + ' руб.'"></td>
+                            <td th:text="${inv.description}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${inv.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                                      (${inv.status.name() == 'PAID'} ? 'bg-success' : 'bg-danger')"
+                                      th:text="${inv.status.displayName}"></span>
+                            </td>
+                            <td th:text="${#temporals.format(inv.issuedDate, 'dd.MM.yyyy HH:mm')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
